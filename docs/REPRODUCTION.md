@@ -41,6 +41,8 @@ The experiment runners preserve their evaluated fault transformations, workflow 
 
 ## Live-execution prerequisites
 
+**TheAgentCompany live execution is currently suspended.** The prerequisites below do not enable the removed legacy TAC runtime. Archived TAC evidence remains usable for offline analysis. See [TAC security status](TAC_SECURITY.md).
+
 Provision the corresponding benchmark tasks and service snapshots, model configuration, model/API access and domain evaluator. Provide task manifests and output locations explicitly. The generic paths are examples. The source-mapping experiment may require Linux networking privileges. SWE/TAC fault trials replay frozen evidence and do not represent a fresh end-to-end repair run for every fault.
 
 Root-level entry points within `code/` cover the common confirmation matrix, benchmark preparation and source mapping. `experiments/position_extension` provides the distinct I3-era implementation. Protection entry points are `factorial/runner.py`, `evidence_checks/p1_runner.py`, `reddit_recovery/launcher.py` (clean), `reddit_recovery/fault_launcher.py` (fault), and `recovery_boundary/p3_runner.py`.

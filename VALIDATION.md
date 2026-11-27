@@ -29,3 +29,18 @@ Full live reproduction requires external benchmark assets and configured service
 Updated the title, findings, taxonomy citations, statistical protocol and Figures 1–11 against the latest manuscript digest recorded in `web/site/data/paper-alignment.json`. The source-mapping percentage uses 3,600 faulted executions, separate from 180 clean controls. The manuscript PDF is not distributed.
 
 Fresh checks: 10 static-export tests; catalog uniqueness, case links and task mapping; anonymous archive loader; all 6,832 archive scripts byte-verified against JSON; home, methodology and paper-case browser checks including mobile layout; private-path audit with zero findings. All passed. Figure crops were visually inspected. Experiment implementations and archived execution records were unchanged; no new experiment results are claimed.
+
+## TAC security containment — 2026-11-27
+
+The legacy TAC live runtime is suspended and its host-network task launch and same-container grading bodies have been removed. Pure archived-evidence transforms and all published historical data remain unchanged. See `docs/TAC_SECURITY.md` for the compatibility impact and requirements for a replacement.
+
+Fresh local checks on the containment change:
+
+- Original shared-code baseline: 1,397 tests and 85 subtests passed.
+- Revised shared-code suite: 1,406 tests and 122 subtests passed.
+- TAC containment/evidence suite under Python with site initialization disabled (`-S`): 16 tests passed, without AutoGen, Docker, model credentials or benchmark assets.
+- Static export unit tests: 10 passed.
+- Website verification: counts, unique IDs, trace/finding references, privacy patterns and fixed task mapping passed.
+- Independent read-only security review: no blocking findings; strengthened the CLI tests to propagate `-S` into child interpreters.
+
+No live model request, task container, exploit reproduction or experiment-server deployment was performed. The changes establish containment of the removed runtime, not a verified replacement sandbox or evidence that historical runs were or were not attacked. Other benchmark adapters are outside this security review.

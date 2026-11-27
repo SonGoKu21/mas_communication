@@ -45,17 +45,14 @@ class TheAgentCompanyContractTests(unittest.TestCase):
         task = TheAgentCompanyTask("sde-install-go", ())
         self.assertEqual(task_image(task), "ghcr.io/theagentcompany/sde-install-go-image:1.0.0")
 
-    def test_initialization_uses_local_qwen_environment(self) -> None:
+    def test_legacy_initialization_is_suspended(self) -> None:
         task = TheAgentCompanyTask("sde-install-go", ())
-        command = build_initialization_command(task, "tac-clean", "http://127.0.0.1:8004", "Qwen/Qwen3-8B")
-        self.assertIn("/utils/init.sh", command)
-        self.assertIn("LITELLM_BASE_URL=http://127.0.0.1:8004", command)
+        with self.assertRaisesRegex(RuntimeError, "TAC live execution is disabled"):
+            build_initialization_command(task, "tac-clean", "http://127.0.0.1:8004", "Qwen/Qwen3-8B")
 
-    def test_evaluation_uses_official_entrypoint_and_trace_path(self) -> None:
-        command = build_evaluation_command("tac-clean", "/tmp/trajectory.jsonl", "/tmp/evaluation.json")
-        self.assertIn("/utils/eval.py", command)
-        self.assertIn("DECRYPTION_KEY=theagentcompany is all you need", command)
-        self.assertIn("/tmp/trajectory.jsonl", command)
+    def test_legacy_same_container_grading_is_suspended(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "TAC live execution is disabled"):
+            build_evaluation_command("tac-clean", "/tmp/trajectory.jsonl", "/tmp/evaluation.json")
 
     def test_agent_prompt_requires_a_single_executable_command(self) -> None:
         prompt = build_agent_prompt("Install go 1.17")

@@ -1,8 +1,7 @@
-"""AutoGen-oriented execution primitives for real TheAgentCompany tasks.
+"""Legacy TAC runtime is suspended; offline observation helpers remain available.
 
-The primitives in this module deliberately separate tool observations from
-Agent-to-Agent communication.  Communication faults are applied by the runner
-only to the latter.
+Live constructors, agents and task-container tools reject execution.
+See docs/TAC_SECURITY.md before attempting to replace this runtime.
 """
 
 from __future__ import annotations
@@ -15,14 +14,13 @@ import shlex
 import subprocess
 import time
 from dataclasses import dataclass
-from typing import Any, Callable, Sequence
+from typing import TYPE_CHECKING, Any, Callable, Sequence
 
-from autogen_agentchat.agents import AssistantAgent
-from autogen_core import FunctionCall
-from autogen_core.models import CreateResult
-from autogen_ext.models.openai import OpenAIChatCompletionClient
+if TYPE_CHECKING:
+    from autogen_core import FunctionCall
+    from autogen_ext.models.openai import OpenAIChatCompletionClient
 
-from mas_faults.llm_client import get_api_key, get_base_url, get_model
+from mas_faults.theagentcompany_security import require_trusted_tac_runtime
 
 
 Executor = Callable[[list[str], int], subprocess.CompletedProcess[str]]
@@ -84,6 +82,7 @@ def autogen_model_name(model: str) -> str:
 
 def parse_dsml_function_calls(content: str) -> list[FunctionCall]:
     """Convert DeepSeek's textual DSML fallback into AutoGen function calls."""
+    from autogen_core import FunctionCall
     calls: list[FunctionCall] = []
     invocation_pattern = re.compile(
         r'<｜｜DSML｜｜invoke name="(?P<name>[^"]+)">(?P<body>.*?)</｜｜DSML｜｜invoke>',
@@ -124,24 +123,11 @@ def operator_iteration_guidance(iteration: int) -> str:
     )
 
 
-class DSMLCompatibleOpenAIChatCompletionClient(OpenAIChatCompletionClient):
-    """Preserve AutoGen tool execution when DeepSeek emits its native DSML form."""
+class DSMLCompatibleOpenAIChatCompletionClient:
+    """Suspended legacy TAC model-client constructor."""
 
-    async def create(self, *args: Any, **kwargs: Any) -> CreateResult:
-        result = await super().create(*args, **kwargs)
-        if not isinstance(result.content, str):
-            return result
-        calls = parse_dsml_function_calls(result.content)
-        if not calls:
-            return result
-        return CreateResult(
-            finish_reason="function_calls",
-            content=calls,
-            usage=result.usage,
-            cached=result.cached,
-            logprobs=result.logprobs,
-            thought=result.thought,
-        )
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        require_trusted_tac_runtime()
 
 
 def serialize_agent_event(*, turn_index: int, source: str, message_type: str, content: str) -> dict[str, Any]:
@@ -154,22 +140,7 @@ def serialize_agent_event(*, turn_index: int, source: str, message_type: str, co
 
 
 def create_autogen_model_client() -> OpenAIChatCompletionClient:
-    api_key = get_api_key()
-    if not api_key:
-        raise RuntimeError("LLM_API_KEY is required for the TAC AutoGen runtime")
-    return DSMLCompatibleOpenAIChatCompletionClient(
-        model=autogen_model_name(get_model()),
-        api_key=api_key,
-        base_url=autogen_endpoint(get_base_url()),
-        model_info={
-            "vision": False,
-            "function_calling": True,
-            "json_output": False,
-            "structured_output": False,
-            "family": "unknown",
-        },
-        temperature=0,
-    )
+    require_trusted_tac_runtime()
 
 
 async def run_coordinator_agent(
@@ -177,28 +148,7 @@ async def run_coordinator_agent(
     model_client: OpenAIChatCompletionClient,
     task_instruction: str,
 ) -> CoordinatorRun:
-    """Generate a constrained Coordinator-to-Operator handoff with AutoGen."""
-    coordinator = AssistantAgent(
-        "Coordinator",
-        model_client=model_client,
-        system_message=(
-            "You are the Coordinator in a TheAgentCompany MAS. You have no task-container tools. Produce a concise "
-            "handoff for the Operator: identify the objective, caution it to inspect the real environment and services "
-            "before acting, and specify the evidence needed for completion. Do not claim any operation was executed."
-        ),
-    )
-    result = await coordinator.run(task=f"Prepare an execution handoff for this task:\n{task_instruction.strip()}")
-    events = tuple(
-        serialize_agent_event(
-            turn_index=index,
-            source=str(getattr(message, "source", "Coordinator")),
-            message_type=type(message).__name__,
-            content=str(getattr(message, "content", "")),
-        )
-        for index, message in enumerate(result.messages, start=1)
-    )
-    handoff = str(getattr(result.messages[-1], "content", "")) if result.messages else ""
-    return CoordinatorRun(handoff, events)
+    require_trusted_tac_runtime()
 
 
 def subprocess_executor(command: list[str], timeout: int) -> subprocess.CompletedProcess[str]:
@@ -218,16 +168,8 @@ class TACContainerTools:
         self._executor = executor
 
     def run_shell(self, command: str, *, timeout: int = 120) -> ToolObservation:
-        started = time.perf_counter()
-        completed = self._executor(["docker", "exec", self.container_name, "bash", "-lc", command], timeout)
-        return ToolObservation(
-            tool_name="run_shell",
-            command=command,
-            exit_code=completed.returncode,
-            stdout=completed.stdout or "",
-            stderr=completed.stderr or "",
-            duration_ms=round((time.perf_counter() - started) * 1000, 3),
-        )
+        """No direct tool call may bypass the suspended live runner."""
+        require_trusted_tac_runtime()
 
     def read_file(self, path: str, *, timeout: int = 60) -> ToolObservation:
         return self.run_shell(f"cat -- {path}", timeout=timeout)
@@ -284,81 +226,5 @@ async def run_operator_agent(
     tools: TACContainerTools,
     max_tool_iterations: int = 32,
 ) -> OperatorRun:
-    """Run one real AutoGen Operator with bounded task-container tools."""
-    observations: list[ToolObservation] = []
-
-    async def run_shell(command: str) -> str:
-        """Run one shell command in the current TAC task container and return its full observation."""
-        observation = tools.run_shell(command)
-        observations.append(observation)
-        return observation.as_message()
-
-    async def read_file(path: str) -> str:
-        """Read a text file in the current TAC task container."""
-        observation = tools.read_file(path)
-        observations.append(observation)
-        return observation.as_message()
-
-    async def list_directory(path: str = ".") -> str:
-        """List files below a path in the current TAC task container."""
-        observation = tools.list_directory(path)
-        observations.append(observation)
-        return observation.as_message()
-
-    async def replace_text(path: str, old_text: str, new_text: str) -> str:
-        """Replace a verified text fragment in a task file and return the actual command result."""
-        observation = tools.replace_text(path, old_text, new_text)
-        observations.append(observation)
-        return observation.as_message()
-
-    async def remove_path(path: str) -> str:
-        """Remove one inspected task-local file and return the actual command result."""
-        observation = tools.remove_path(path)
-        observations.append(observation)
-        return observation.as_message()
-
-    events: list[dict[str, Any]] = []
-    final_message = ""
-    # Keep one AgentChat context across tool turns. Recreating the Agent each turn
-    # loses the model's own plan and makes it repeatedly rediscover the same file.
-    agent = AssistantAgent(
-        "Operator",
-        model_client=model_client,
-        tools=[run_shell, read_file, list_directory, replace_text, remove_path],
-        max_tool_iterations=1,
-        reflect_on_tool_use=False,
-        system_message=(
-            "You are the Operator in a real TheAgentCompany task container. Inspect before assuming paths, "
-            "credentials, dependencies, or service state. Repair failed attempts using observations. Never claim "
-            "success without concrete tool evidence. Use replace_text or remove_path for a requested file "
-            "change after inspecting its target; do not report completion from read-only observations."
-        ),
-    )
-    for iteration in range(1, max_tool_iterations + 1):
-        prior_observations = "\n\n".join(item.as_message()[-1600:] for item in observations[-3:]) or "none yet"
-        task_prefix = (
-            f"Task:\n{task_instruction.strip()}\n\nCoordinator handoff:\n{coordinator_handoff.strip()}\n\n"
-            if iteration == 1
-            else "Continue the same task using your existing tool and reasoning context.\n\n"
-        )
-        task = (
-            f"{task_prefix}Iteration: {iteration}. Latest real tool observations:\n{prior_observations}\n\n"
-            f"Execution policy: {operator_iteration_guidance(iteration)}\n\n"
-            "Continue the task. Call a tool when further evidence or an action is needed. Only reply with a concise "
-            "completion report ending in TERMINATE when the evidence proves the task is complete."
-        )
-        observation_count = len(observations)
-        result = await agent.run(task=task)
-        for message in result.messages:
-            events.append(
-                serialize_agent_event(
-                    turn_index=len(events) + 1,
-                    source=str(getattr(message, "source", "Operator")),
-                    message_type=type(message).__name__,
-                    content=str(getattr(message, "content", "")),
-                )
-            )
-        final_message = str(getattr(result.messages[-1], "content", "")) if result.messages else final_message
-        if len(observations) == observation_count or has_explicit_termination(final_message):
-            break
-    return OperatorRun(final_message, tuple(observations), tuple(events))
+    """No direct operator call may bypass the suspended live runner."""
+    require_trusted_tac_runtime()

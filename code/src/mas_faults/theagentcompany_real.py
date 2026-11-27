@@ -4,9 +4,10 @@ from dataclasses import dataclass
 from typing import Any
 from pathlib import Path
 
+from mas_faults.theagentcompany_security import require_trusted_tac_runtime
+
 
 RELEASE = "1.0.0"
-EVALUATOR_KEY = "theagentcompany is all you need"
 
 
 @dataclass(frozen=True)
@@ -136,14 +137,8 @@ def build_initialization_command(
     base_url: str,
     model: str,
 ) -> list[str]:
-    return [
-        "docker", "exec", container_name, "env",
-        "SERVER_HOSTNAME=localhost",
-        "LITELLM_API_KEY=local",
-        f"LITELLM_BASE_URL={base_url}",
-        f"LITELLM_MODEL={model}",
-        "bash", "/utils/init.sh",
-    ]
+    """The legacy live initializer cannot be used to bypass the TAC suspension."""
+    require_trusted_tac_runtime()
 
 
 def build_evaluation_command(
@@ -154,16 +149,8 @@ def build_evaluation_command(
     base_url: str = "http://127.0.0.1:8004",
     model: str = "Qwen/Qwen3-8B",
 ) -> list[str]:
-    return [
-        "docker", "exec", container_name, "env",
-        "LITELLM_API_KEY=local",
-        f"LITELLM_BASE_URL={base_url}",
-        f"LITELLM_MODEL={model}",
-        f"DECRYPTION_KEY={EVALUATOR_KEY}",
-        "python_default", "/utils/eval.py",
-        "--trajectory_path", trajectory_path,
-        "--result_path", output_path,
-    ]
+    """Do not grade inside the agent-controlled legacy task container."""
+    require_trusted_tac_runtime()
 
 
 def task_from_workspace(workspace_root: Path, slug: str) -> TheAgentCompanyTask:

@@ -1,0 +1,33 @@
+name: TAC security containment
+on:
+  push:
+    branches: [main, 'codex/**']
+    paths:
+      - 'code/src/mas_faults/theagentcompany_*.py'
+      - 'code/tests/test_theagentcompany_*.py'
+      - '.github/workflows/tac-security.yml'
+  pull_request:
+    paths:
+      - 'code/src/mas_faults/theagentcompany_*.py'
+      - 'code/tests/test_theagentcompany_*.py'
+      - '.github/workflows/tac-security.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  containment:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Verify containment without SDKs, model credentials or Docker
+        working-directory: code
+        env:
+          PYTHONPATH: src:.
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -S -m unittest discover -s tests -p 'test_theagentcompany_*.py' -v

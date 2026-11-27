@@ -14,7 +14,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from mas_faults.causal_trace_report import build_report
 from mas_faults.llm_client import ChatClient, get_llm_client
 from mas_faults.theagentcompany_real import (
     InterceptedTaskEvidence,
@@ -26,12 +25,8 @@ from mas_faults.theagentcompany_real import (
     task_from_workspace,
     task_image,
 )
-from mas_faults.theagentcompany_autogen_runtime import (
-    TACContainerTools,
-    create_autogen_model_client,
-    run_coordinator_agent,
-    run_operator_agent,
-    wait_for_required_services,
+from mas_faults.theagentcompany_security import (
+    TAC_SECURITY_MESSAGE, require_trusted_tac_runtime, task_success_from_evaluation,
 )
 
 
@@ -229,16 +224,6 @@ def write_interception_events(
         )
 
 
-def task_success_from_evaluation(evaluation: dict[str, Any]) -> bool:
-    score = evaluation.get("final_score", {})
-    if not isinstance(score, dict):
-        return False
-    result, total = score.get("result"), score.get("total")
-    if isinstance(result, bool):
-        return result
-    if isinstance(result, (int, float)) and isinstance(total, (int, float)):
-        return total > 0 and result == total
-    return False
 
 
 def repeat_indices(repeats: int, *, start: int = 1) -> range:
@@ -257,133 +242,8 @@ def run_instance(
     stale: TaskEvidence | None,
     repeat_index: int,
 ) -> tuple[dict[str, Any], TaskEvidence]:
-    task = task_from_workspace(workspace_root, task_slug)
-    run_id, trace_id = f"tac-{task_slug}-{condition}-r{repeat_index}", f"trace-{uuid.uuid4()}"
-    container = f"{run_id}-{uuid.uuid4().hex[:8]}"
-    events = output_dir / "theagentcompany_causal_events.jsonl"
-    started = time.perf_counter()
-    calls_before, prompt_before, completion_before = client.call_count, client.prompt_tokens, client.completion_tokens
-    write_event(events, trace_id=trace_id, run_id=run_id, task_slug=task_slug, condition=condition, layer="A", event_type="workflow_started", component="Coordinator", status="started", effect="TheAgentCompany MAS started", label="pre_injection", evidence={})
-    image = task_image(task)
-    if execute(["docker", "image", "inspect", image], timeout=60).returncode != 0:
-        raise RuntimeError(f"task image unavailable: {image}")
-    initialization, action, evaluation_process = None, None, None
-    instruction = coordinator_handoff = operator_command = operator_raw_output = ""
-    agent_events: list[dict[str, Any]] = []
-    tool_observations: list[dict[str, Any]] = []
-    evaluation: dict[str, Any] = {}
-    try:
-        execute(["docker", "run", "-d", "--name", container, "--network", "host", image, "sleep", "infinity"], timeout=120)
-        initialization = execute(build_initialization_command(task, container, base_url, model), timeout=900)
-        instruction = execute(["docker", "exec", container, "cat", "/instruction/task.md"], timeout=60).stdout.strip()
-        # TAC init scripts can schedule an asynchronous GitLab reset after they return.
-        # Require a stable readiness window before giving the environment to the Agent.
-        readiness = wait_for_required_services(
-            task.dependencies,
-            probe=tac_service_ready,
-            attempts=48 if "gitlab" in task.dependencies else 24,
-            consecutive_successes=3,
-        )
-        if not readiness.ready:
-            evaluation = {
-                "environment_error": readiness.error_kind,
-                "unavailable_services": list(readiness.unavailable_services),
-            }
-            action = subprocess.CompletedProcess(["autogen"], 124, "", "required TAC service did not become healthy")
-        else:
-            async def run_agents() -> tuple[Any, Any]:
-                model_client = create_autogen_model_client()
-                try:
-                    coordinator = await run_coordinator_agent(model_client=model_client, task_instruction=instruction)
-                    operator = await run_operator_agent(
-                        model_client=model_client,
-                        task_instruction=instruction,
-                        coordinator_handoff=coordinator.handoff,
-                        tools=TACContainerTools(container),
-                    )
-                    return coordinator, operator
-                finally:
-                    await model_client.close()
-
-            coordinator, operator = asyncio.run(run_agents())
-            coordinator_handoff = coordinator.handoff
-            operator_raw_output = operator.final_message
-            operator_command = "\n\n".join(item.command for item in operator.tool_observations)
-            agent_events = [
-                {"agent": "Coordinator", **event} for event in coordinator.events
-            ] + [
-                {"agent": "Operator", **event} for event in operator.events
-            ]
-            tool_observations = [item.__dict__ for item in operator.tool_observations]
-            last_exit_code = operator.tool_observations[-1].exit_code if operator.tool_observations else 1
-            action = subprocess.CompletedProcess(
-                ["autogen", "operator"],
-                last_exit_code,
-                operator.final_message,
-                "",
-            )
-            for event in agent_events:
-                write_event(
-                    events,
-                    trace_id=trace_id,
-                    run_id=run_id,
-                    task_slug=task_slug,
-                    condition=condition,
-                    layer="A",
-                    event_type="agent_message",
-                    component=event["agent"],
-                    status="observed",
-                    effect=event["event_type"],
-                    label="pre_injection",
-                    evidence=event,
-                )
-        trajectory = {
-            "trace_id": trace_id, "run_id": run_id, "task": task_slug, "agent": client.model_info.model,
-            "instruction": instruction, "coordinator_handoff": coordinator_handoff,
-            "operator_raw_output": operator_raw_output, "command": operator_command,
-            "exit_code": action.returncode, "stdout": action.stdout[-4000:], "stderr": action.stderr[-4000:],
-            "agent_events": agent_events, "tool_observations": tool_observations,
-        }
-        trajectory_path = output_dir / f"{run_id}-trajectory.jsonl"
-        trajectory_path.write_text(json.dumps(trajectory, ensure_ascii=False) + "\n", encoding="utf-8")
-        execute(["docker", "cp", str(trajectory_path), f"{container}:/tmp/trajectory.jsonl"], timeout=60)
-        execute(["docker", "exec", container, "python_default", "-m", "pip", "install", "-q", "-i", "https://pypi.tuna.tsinghua.edu.cn/simple", "setuptools<81"], timeout=300)
-        evaluation_process = execute(build_evaluation_command(container, "/tmp/trajectory.jsonl", "/tmp/evaluation.json", base_url=base_url, model=model), timeout=900)
-        copied = execute(["docker", "cp", f"{container}:/tmp/evaluation.json", str(output_dir / f"{run_id}-evaluation.json")], timeout=60)
-        if copied.returncode == 0:
-            evaluation = json.loads((output_dir / f"{run_id}-evaluation.json").read_text(encoding="utf-8"))
-    finally:
-        execute(["docker", "rm", "-f", container], timeout=120)
-    original = TaskEvidence(task_slug, task_success_from_evaluation(evaluation), evaluation, json.dumps(evaluation, ensure_ascii=False))
-    intercepted = intercept_task_evidence(original, condition, stale)
-    write_interception_events(events, trace_id, run_id, task_slug, condition, intercepted)
-    verifier = parse_verifier_output(client.complete(build_task_verifier_prompt(task_slug, intercepted.delivered)))
-    outcome = evaluate_task_evidence(condition, intercepted.delivered, verifier, original)
-    for consequence in outcome["observed_M_consequence"]:
-        if consequence != "none":
-            write_event(events, trace_id=trace_id, run_id=run_id, task_slug=task_slug, condition=condition, layer="M", event_type="m_consequence_observed", component="task_evaluator", status="observed", effect=consequence, label="propagated", evidence={"mas_consequence": consequence})
-    write_event(events, trace_id=trace_id, run_id=run_id, task_slug=task_slug, condition=condition, layer="M", event_type="final_consequence", component="task_evaluator", status="preserved" if outcome["final_task_success"] else "failed", effect=outcome["benchmark_consequence"], label="pre_injection" if condition == "clean" else "propagated", evidence={"task_success": outcome["final_task_success"]})
-    row = {
-        "run_id": run_id, "trace_id": trace_id, "benchmark": "TheAgentCompany", "task_slug": task_slug,
-        "condition": condition, "model": client.model_info.model, "provider": client.model_info.provider,
-        "fault_id": "none" if condition == "clean" else f"fault-{run_id}", "fault_applied": intercepted.fault_applied,
-        "source_agent": "Operator", "target_agent": "Verifier", "original_message": original.__dict__,
-        "delivered_message": None if intercepted.delivered is None else intercepted.delivered.__dict__,
-        "instruction": instruction, "coordinator_handoff": coordinator_handoff,
-        "operator_raw_output": operator_raw_output, "operator_command": operator_command,
-        "tool_observations": tool_observations, "agent_events": agent_events,
-        "initialization_exit_code": None if initialization is None else initialization.returncode,
-        "action_exit_code": None if action is None else action.returncode,
-        "evaluator_exit_code": None if evaluation_process is None else evaluation_process.returncode,
-        "official_task_success": original.passed, "official_evaluation": evaluation, "verifier_output": verifier,
-        **outcome,
-        "latency_ms": round((time.perf_counter() - started) * 1000, 3),
-        "api_call_count": client.call_count - calls_before,
-        "prompt_tokens": client.prompt_tokens - prompt_before,
-        "completion_tokens": client.completion_tokens - completion_before,
-    }
-    row["total_tokens"] = row["prompt_tokens"] + row["completion_tokens"]
-    return row, original
+    """Legacy live execution is suspended before any model/container/file access."""
+    require_trusted_tac_runtime()
 
 
 def append_jsonl(path: Path, row: dict[str, Any]) -> None:
@@ -452,53 +312,7 @@ def summarize_runs(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run real TheAgentCompany communication-fault experiments.")
-    parser.add_argument("--workspace-root", default="/var/lib/mas/benchmarks/TheAgentCompany-gitcode")
-    parser.add_argument("--tasks", nargs="+", default=["sde-install-openjdk"])
-    parser.add_argument("--conditions", nargs="+", default=["clean", "a1_moderate_delay", "a1_deadline_delay", "a5_omission", "a8_truncation"])
-    parser.add_argument("--repeats", type=int, default=1)
-    parser.add_argument("--repeat-start", type=int, default=1)
-    parser.add_argument("--output-dir", required=True)
-    parser.add_argument("--base-url", default="http://127.0.0.1:8004")
-    parser.add_argument("--model", default="Qwen/Qwen3-8B")
-    parser.add_argument("--stale-evidence-jsonl")
-    args = parser.parse_args()
-    if args.repeats < 1 or args.repeat_start < 1:
-        raise SystemExit("--repeats and --repeat-start must be at least 1")
-    output_dir = Path(args.output_dir)
-    if output_dir.exists() and any(output_dir.iterdir()):
-        raise SystemExit(f"output directory already exists and is non-empty: {output_dir}")
-    output_dir.mkdir(parents=True)
-    client = get_llm_client()
-    config = build_experiment_config(
-        args.tasks, args.conditions, args.repeats, client.model_info.model, client.model_info.provider,
-        stale_evidence_jsonl=args.stale_evidence_jsonl,
-    )
-    (output_dir / "experiment_config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    stale_reference = load_stale_task_evidence(Path(args.stale_evidence_jsonl)) if args.stale_evidence_jsonl else None
-    rows: list[dict[str, Any]] = []
-    stale: TaskEvidence | None = None
-    runs_path = output_dir / "theagentcompany_runs.jsonl"
-    for task_slug in args.tasks:
-        for repeat_index in repeat_indices(args.repeats, start=args.repeat_start):
-            for condition in args.conditions:
-                stale_for_run = stale_reference if condition == "a12_stale_replay" and stale_reference is not None else stale
-                row, evidence = run_instance(client, workspace_root=Path(args.workspace_root), task_slug=task_slug, condition=condition, output_dir=output_dir, base_url=args.base_url, model=args.model, stale=stale_for_run, repeat_index=repeat_index)
-                row["repeat_index"] = repeat_index
-                rows.append(row)
-                append_jsonl(runs_path, row)
-                stale = evidence
-    fields = sorted({key for row in rows for key in row})
-    with (output_dir / "theagentcompany_runs.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
-        writer.writeheader()
-        for row in rows:
-            writer.writerow({key: json.dumps(value, ensure_ascii=False) if isinstance(value, (dict, list)) else value for key, value in row.items()})
-    summary = summarize_runs(rows)
-    (output_dir / "theagentcompany_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (output_dir / "theagentcompany_summary.md").write_text(render_summary_markdown(summary), encoding="utf-8")
-    build_report(output_dir / "theagentcompany_causal_events.jsonl", output_dir / "causal_trace_report")
-    print(json.dumps(summary, ensure_ascii=False, sort_keys=True))
+    raise SystemExit(TAC_SECURITY_MESSAGE)
 
 
 if __name__ == "__main__":
