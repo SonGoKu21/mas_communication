@@ -63,6 +63,10 @@ The server has a restrictive existing FORWARD policy. Validation uses the opt-in
 
 The 15 profiles are source-reviewed against a pinned upstream commit and checked against actual evaluator hashes at startup. Five available official images were audited successfully. Installation, workspace and relay tests do not constitute full end-to-end validation of every service/NPC task: the workspace relay fixture skips ownCloud reset, and service-backed experiments require dedicated official services/snapshots. These results establish working representative experiments and the tested grading/isolation boundaries; they do not determine whether past runs were attacked or certify other benchmark adapters.
 
-Online acceptance preceded the last cleanup-only refinement. Its original audit warnings are retained in the acceptance record; exact scoped rules, containers, images and networks were checked absent. The final five Docker tests and full suite used the final source hashes.
+Online acceptance preceded the last cleanup-only refinement. Its original audit warnings are retained in the acceptance record; exact scoped rules, containers, images and networks were checked absent. The five Docker tests and full suite used the runtime source hashes in that record.
 
 See [runtime commands](docs/TAC_RUNTIME.md), [security boundaries](docs/TAC_SECURITY.md), and the sanitized machine-readable acceptance record in `docs/validation/tac-20261128.json`.
+
+### Direct TCP assertion follow-up
+
+Three affected Docker tests were rerun with stronger network assertions: **3 passed in 150.609 seconds**. These require TCP connection failure to actually listening host/gateway relays; HTTP 401/404/501 responses cannot count as isolation. Positive download, trusted-model and allowed-service controls still pass. Runtime implementation is unchanged from commit `7700816`. Resource cleanup checks passed. The updated test-file hash and the unchanged runtime hashes are in [the TCP acceptance supplement](docs/validation/tac-tcp-20261128.json).

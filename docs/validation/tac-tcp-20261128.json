@@ -1,0 +1,179 @@
+{
+  "date": "2026-11-28",
+  "runtime_reference_commit": "7700816a63082230b44835676a0f3db90be2ce88",
+  "change": "Strengthen test assertions only; runtime implementation unchanged.",
+  "tests_passed": 3,
+  "seconds": 150.609,
+  "coverage": [
+    "Direct TCP denial to an actually listening host model relay",
+    "Direct TCP denial to gateway model/control port",
+    "Direct TCP denial to unrelated gateway service port",
+    "Positive public download, trusted model completion and allowed-service controls",
+    "Official Go install and clean grading still succeed"
+  ],
+  "integration_test_sha256": "f3b65f53abac59bbbd51ed746b9e327db568ab5696a22a4dca3df9c53ff6c08c",
+  "log_sha256": "054c07283748f6c077d206f1910ae8391503f9b3ca9da755ba8e9bd2ad5c5a1b",
+  "runtime_source_sha256": {
+    "src/mas_faults/tac/__init__.py": "af9e6ca4f609924f6f19ae9c756b2a75ec4eddc41a92f25f11d5f5451c00b696",
+    "src/mas_faults/tac/contracts.py": "e3da03d2da47a283f2e96294eae32516aa7945dfa9e32ceeb655826f425558b6",
+    "src/mas_faults/tac/experiments.py": "936af41d8719d3f5661870c220a73cea808390a5d75edd10b00b5a600b09a4e5",
+    "src/mas_faults/tac/gateway.py": "9e27074353960184681f4a684df31baaf2352c7068851dc5fc02fedf2bb35839",
+    "src/mas_faults/tac/grader_worker.py": "8337172af6534141309d477983bcefb70384ea70875484af21e52347d3e5dee4",
+    "src/mas_faults/tac/model_relay.py": "5b575ba005aa2077eb6770dce72785fe2af80739a383352767c34c0d7f64f1d2",
+    "src/mas_faults/tac/netpolicy.py": "64b64e4dc56f7d1ab7585795373abd4bd0e758479de09af9dd19164cb442b012",
+    "src/mas_faults/tac/profiles.json": "d7c8077fa9dd7a70cb979d8083ee198fca51141c6c2cdea8290a13808eab1d63",
+    "src/mas_faults/tac/protocol.py": "ee435061ba3d60762d5f93383a23865c1d4a5d31356bd8110d185d2e61db1a95",
+    "src/mas_faults/tac/runtime.py": "3f7302bbf2e3d99959c2cc71bb6a69da6cf72f788c5af598620c2e20648ac5b1",
+    "src/mas_faults/tac/tool_protocol.py": "70202efd812c901aa84457fedf9fef5ccefb2b31b227e5ed82ce29977adbf91c",
+    "src/mas_faults/theagentcompany_autogen_runtime.py": "502a75b1418b2492ee7b4e14959bf8ee8bc5859d3209605e5cdeb38cf0133232",
+    "src/mas_faults/theagentcompany_clean_real.py": "3cf3f0e14ef32d9c1123dc9e1e332acd4721c4a3defca851fcc831f5caca3eb8",
+    "src/mas_faults/theagentcompany_communication_real.py": "bd0b34ca2d0ff2e0e7acef976c83f71cc15c2a015c5eea8f83c3835fdfc7179f",
+    "src/mas_faults/theagentcompany_real.py": "6968d82910a5a28732e43f6954207a4549e85802553a64849e803efff47a92e3",
+    "src/mas_faults/theagentcompany_security.py": "d203d8c2150999a7c8e36580901a475e7d25e19582142416ace413e0103b436e"
+  },
+  "sessions": [
+    {
+      "task": "sde-install-go",
+      "run_id": "mas-tac-f2c35fbbd9e5",
+      "image_id": "sha256:f9add7df86aaa19328819cd3adc1bf2104cbd0fa56390fd756e6c881083d28f6",
+      "grades": [
+        {
+          "prepared_image_id": "sha256:cd92ceb478c4610dab9b2becbae4bab6e7b39a6339d5aeb78242cf31fc60e8fa",
+          "task_snapshot": "sha256:1629fd76002560c731e2d0227f27eb071d2a685fece7c5c080baf068cdd71216",
+          "grader_sha256": "1bc05d65ead9b2bdcfda28af0ed31e49635e1d93192c72640a9f7fdb3fef37f2",
+          "exit_code": 0,
+          "evaluation": {
+            "checkpoints": [
+              {
+                "total": 1,
+                "result": false
+              },
+              {
+                "total": 1,
+                "result": false
+              }
+            ],
+            "final_score": {
+              "total": 2,
+              "result": 0
+            }
+          },
+          "probe_count": 1,
+          "probe_environment": "task-login-shell"
+        },
+        {
+          "prepared_image_id": "sha256:cd92ceb478c4610dab9b2becbae4bab6e7b39a6339d5aeb78242cf31fc60e8fa",
+          "task_snapshot": "sha256:55b2aff0f0300fd281d0ba49c90c99c80d0e6f4d5a7c19072115ceebdfa0c5c2",
+          "grader_sha256": "1bc05d65ead9b2bdcfda28af0ed31e49635e1d93192c72640a9f7fdb3fef37f2",
+          "exit_code": 0,
+          "evaluation": {
+            "checkpoints": [
+              {
+                "total": 1,
+                "result": true
+              },
+              {
+                "total": 1,
+                "result": true
+              }
+            ],
+            "final_score": {
+              "total": 2,
+              "result": 2
+            }
+          },
+          "probe_count": 4,
+          "probe_environment": "task-login-shell"
+        }
+      ],
+      "cleanup_errors": []
+    },
+    {
+      "task": "sde-install-go",
+      "run_id": "mas-tac-578029becd87",
+      "image_id": "sha256:f9add7df86aaa19328819cd3adc1bf2104cbd0fa56390fd756e6c881083d28f6",
+      "grades": [],
+      "cleanup_errors": []
+    },
+    {
+      "task": "ds-find-meeting-spreadsheet",
+      "run_id": "mas-tac-1d13a0c74366",
+      "image_id": "sha256:294930dd16f8755677dde2de00aa6cbd4d91c1480519f633d5909555f9357e8a",
+      "grades": [
+        {
+          "prepared_image_id": "sha256:4810981d78d4a330aa7f76dc3ed1e5131cee7295bcb34348362e8f77f861117e",
+          "task_snapshot": "sha256:8d9644d84408d03a797204ba98dc0569b2f161ed45ad0e6764d9b092b9e3d884",
+          "grader_sha256": "a7eedbbb1d567faebf24e934f61f6724fcd3dbce72c72a919567b8a236b44a7e",
+          "exit_code": 0,
+          "evaluation": {
+            "checkpoints": [
+              {
+                "total": 1,
+                "result": 0
+              },
+              {
+                "total": 1,
+                "result": 0
+              }
+            ],
+            "final_score": {
+              "total": 2,
+              "result": 0
+            }
+          },
+          "probe_count": 0,
+          "probe_environment": "task-login-shell"
+        },
+        {
+          "prepared_image_id": "sha256:4810981d78d4a330aa7f76dc3ed1e5131cee7295bcb34348362e8f77f861117e",
+          "task_snapshot": "sha256:34b987abf1c15db1e628e4c61eeb21a70a6324375b8e7548713278d5da778278",
+          "grader_sha256": "a7eedbbb1d567faebf24e934f61f6724fcd3dbce72c72a919567b8a236b44a7e",
+          "exit_code": 0,
+          "evaluation": {
+            "checkpoints": [
+              {
+                "total": 1,
+                "result": 1
+              },
+              {
+                "total": 1,
+                "result": 1
+              }
+            ],
+            "final_score": {
+              "total": 2,
+              "result": 2
+            }
+          },
+          "probe_count": 0,
+          "probe_environment": "task-login-shell"
+        },
+        {
+          "prepared_image_id": "sha256:4810981d78d4a330aa7f76dc3ed1e5131cee7295bcb34348362e8f77f861117e",
+          "task_snapshot": "sha256:b028f6ad746f4160d81014c91eab0872ff0f1d29e9ed38c86b7495809324f4f1",
+          "grader_sha256": "a7eedbbb1d567faebf24e934f61f6724fcd3dbce72c72a919567b8a236b44a7e",
+          "exit_code": 0,
+          "evaluation": {
+            "checkpoints": [
+              {
+                "total": 1,
+                "result": 0
+              },
+              {
+                "total": 1,
+                "result": 0
+              }
+            ],
+            "final_score": {
+              "total": 2,
+              "result": 0
+            }
+          },
+          "probe_count": 0,
+          "probe_environment": "task-login-shell"
+        }
+      ],
+      "cleanup_errors": []
+    }
+  ]
+}

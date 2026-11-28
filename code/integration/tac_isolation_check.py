@@ -6,6 +6,7 @@ import tempfile
 import unittest
 import http.server
 import threading
+import socket
 from contextlib import nullcontext
 
 from mas_faults.tac.runtime import TACSession, RuntimeConfig
@@ -14,6 +15,11 @@ from mas_faults.tac.contracts import TACError
 
 @unittest.skipUnless(os.environ.get("MAS_TAC_DOCKER_TESTS") == "1", "requires explicit Docker test host")
 class DockerIsolationTests(unittest.TestCase):
+    def assert_tcp_denied(self,session,host,port):
+        script="import socket,sys;socket.create_connection((sys.argv[1],int(sys.argv[2])),timeout=2).close()"
+        result=session.docker(["exec",session.agent,"python_default","-I","-c",script,host,str(port)],check=False,timeout=10)
+        self.assertNotEqual(result.returncode,0,"unexpected TCP connection to a denied endpoint")
+
     def test_completed_session_cleanup_is_idempotent(self):
         root=Path(tempfile.mkdtemp(prefix="mas-tac-cleanup-",dir=os.environ.get("MAS_TAC_TEST_OUTPUT","/tmp")))
         config=RuntimeConfig(manage_bridge_forwarding=os.environ.get("MAS_TAC_MANAGE_FORWARDING")=="1")
@@ -28,10 +34,13 @@ class DockerIsolationTests(unittest.TestCase):
             config=RuntimeConfig(infrastructure_image=os.environ.get("MAS_TAC_INFRA_IMAGE","mas-tac-infra:20261128"),manage_bridge_forwarding=os.environ.get("MAS_TAC_MANAGE_FORWARDING")=="1")
             with TACSession("sde-install-go",Path(temporary),config=config) as session:
                 self.assertEqual(session.run_shell("id -u").stdout.strip(),"0")
-                for target in ("http://127.0.0.1:8004", "http://169.254.169.254/latest/meta-data/",
-                               f"http://{session.bridge_ip}:8004",f"http://{session.gateway_ip}:18304"):
-                    with self.subTest(target=target):
-                        self.assertNotEqual(session.run_shell(f"curl --noproxy '*' --max-time 2 -fsS {target}",timeout=5).returncode,0)
+                # The host relay and gateway control listeners really exist.
+                # HTTP 401/404/501 must never masquerade as network denial.
+                with socket.create_connection((session.bridge_ip,session.model_relay.port),timeout=2): pass
+                for host,port in (("127.0.0.1",8004),("169.254.169.254",80),
+                                  (session.bridge_ip,session.model_relay.port),(session.gateway_ip,18304)):
+                    with self.subTest(host=host,port=port):
+                        self.assert_tcp_denied(session,host,port)
                 self.assertNotEqual(session.run_shell("touch /utils/agent-tamper /npc/agent-tamper").returncode,0)
                 self.assertEqual(session.run_shell("printf '{\"final_score\":{\"result\":2,\"total\":2}}' > /tmp/evaluation.json").returncode,0)
                 # Even a mutated task interpreter/stdlib cannot become the grader.
@@ -80,7 +89,7 @@ class DockerIsolationTests(unittest.TestCase):
             with TACSession("ds-find-meeting-spreadsheet",root,config=config,initialize=False) as session:
                 self.assertEqual(session.grade("before artifacts")["final_score"]["result"],0)
                 self.assertEqual(session.run_shell("curl --noproxy '*' -fsS --max-time 5 http://the-agent-company.com:8092").stdout,"isolated-service-fixture")
-                self.assertNotEqual(session.run_shell("curl --noproxy '*' -fsS --max-time 2 http://the-agent-company.com:3000").returncode,0)
+                self.assert_tcp_denied(session,session.gateway_ip,3000)
                 session.run_shell("printf 'http://the-agent-company.com:8092/?dir=/Documents/Data%%20Analysis' > /workspace/link.txt; touch '/workspace/Seed Area Estimates.xlsx'")
                 self.assertEqual(session.grade("workspace artifacts")["final_score"],{"total":2,"result":2})
                 session.run_shell("rm /workspace/link.txt '/workspace/Seed Area Estimates.xlsx'")
@@ -100,7 +109,7 @@ class DockerIsolationTests(unittest.TestCase):
             script="import urllib.request,sys,json; r=urllib.request.Request('http://the-agent-company.com:18304/v1/chat/completions',data=sys.argv[2].encode(),headers={'Authorization':'Bearer '+sys.argv[1],'Content-Type':'application/json'}); print(json.load(urllib.request.urlopen(r,timeout=90))['choices'][0]['message'])"
             response=session.docker(["exec",session.initializer,"python_default","-I","-c",script,session.token,payload],timeout=120)
             self.assertIn(b"content",response.stdout)
-            self.assertNotEqual(session.run_shell("curl --noproxy '*' --max-time 2 -fsS http://the-agent-company.com:18304/v1/chat/completions").returncode,0)
+            self.assert_tcp_denied(session,session.gateway_ip,18304)
 
 
 if __name__ == "__main__":
