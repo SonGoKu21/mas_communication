@@ -1,7 +1,6 @@
-"""Contain legacy TAC execution; validate scores without trusting their provenance.
+"""Block obsolete TAC execution paths and validate score values.
 
-A valid score schema does not make an agent-writable grader trustworthy.
-Live TAC stays suspended until an independently validated runtime replaces it.
+Live entry points use mas_faults.tac; a score schema alone proves no provenance.
 """
 from __future__ import annotations
 

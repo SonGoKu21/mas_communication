@@ -242,8 +242,15 @@ def run_instance(
     stale: TaskEvidence | None,
     repeat_index: int,
 ) -> tuple[dict[str, Any], TaskEvidence]:
-    """Legacy live execution is suspended before any model/container/file access."""
-    require_trusted_tac_runtime()
+    """Run through the isolated runtime; workspace_root is legacy metadata."""
+    if client is None:
+        require_trusted_tac_runtime()
+    from mas_faults.tac.experiments import run_communication
+    from mas_faults.tac.runtime import RuntimeConfig
+    from mas_faults.llm_client import get_api_key
+    return run_communication(client,task=task_slug,condition=condition,output=output_dir,
+        config=RuntimeConfig(model_base_url=base_url,model=model,api_key=get_api_key()),
+        stale=stale,repeat_index=repeat_index)
 
 
 def append_jsonl(path: Path, row: dict[str, Any]) -> None:
@@ -287,6 +294,8 @@ def build_experiment_config(
 
 
 def summarize_runs(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    scheduled=len(rows)
+    rows=[row for row in rows if row.get("evaluation_status","completed")=="completed"]
     conditions = sorted({str(row["condition"]) for row in rows})
     by_condition: dict[str, dict[str, int]] = {}
     for condition in conditions:
@@ -301,6 +310,8 @@ def summarize_runs(rows: list[dict[str, Any]]) -> dict[str, Any]:
         }
     return {
         "runs": len(rows),
+        "scheduled_runs": scheduled,
+        "invalid_runs": scheduled-len(rows),
         "official_task_success": sum(bool(row["official_task_success"]) for row in rows),
         "final_success": sum(bool(row["final_task_success"]) for row in rows),
         "propagation_class_counts": {
@@ -312,7 +323,8 @@ def summarize_runs(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def main() -> None:
-    raise SystemExit(TAC_SECURITY_MESSAGE)
+    from mas_faults.tac.experiments import main as isolated_main
+    isolated_main(mode="communication")
 
 
 if __name__ == "__main__":

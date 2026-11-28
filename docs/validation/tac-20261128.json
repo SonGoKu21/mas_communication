@@ -1,0 +1,510 @@
+{
+  "date": "2026-11-28",
+  "scope": "representative official task images, trusted grading and isolated online experiments; no historical-result revision",
+  "environment": {
+    "docker": "29.6.1",
+    "offline_test_python": "3.10",
+    "infrastructure_image_id": "sha256:597f03f5acf91ba16b06726d33ee708eaf616cede19af13fa536eea31dcd897a",
+    "model": "Qwen/Qwen3-8B",
+    "tool_protocol": "json",
+    "scoped_bridge_forwarding": true
+  },
+  "offline_suite": {
+    "passed": 1427,
+    "subtests_passed": 176,
+    "seconds": 182.56
+  },
+  "docker_suite": {
+    "passed": 5,
+    "seconds": 273.125,
+    "test_log_sha256": "49ab8fd2f06bb0b5959f0e5ce60e4baf8098491990917e9b0ba5fd52105dd319",
+    "coverage": [
+      "official Go 0/2 to 2/2",
+      "official JDK 0/2 to 2/2",
+      "fake result and modified task Python ignored",
+      "evaluator exit failure rejected",
+      "host, metadata, model control denied",
+      "trusted model relay positive",
+      "official workspace grader: create, delete, reject unsafe link",
+      "disposable allowed-service fixture and unrelated-port denial"
+    ]
+  },
+  "online_acceptance_note": "Online acceptance preceded the final cleanup-only idempotency fix; final five Docker regressions and full suite use the final source hashes below. Original online cleanup warnings retained and exact rules/resources verified absent.",
+  "online_baseline": [
+    {
+      "task": "sde-install-go",
+      "evaluation_status": "completed",
+      "official_task_success": true,
+      "final_task_success": true,
+      "latency_ms": 70417.593
+    }
+  ],
+  "online_communication": [
+    {
+      "task": "sde-install-openjdk",
+      "task_slug": "sde-install-openjdk",
+      "condition": "clean",
+      "evaluation_status": "completed",
+      "official_task_success": true,
+      "final_task_success": true,
+      "propagation_class": "clean",
+      "api_call_count": 18,
+      "prompt_tokens": 72457,
+      "completion_tokens": 453,
+      "total_tokens": 72910,
+      "agent_model_usage": {
+        "calls": 17,
+        "prompt_tokens": 72275,
+        "completion_tokens": 414
+      },
+      "latency_ms": 232393.522
+    },
+    {
+      "task": "sde-install-openjdk",
+      "task_slug": "sde-install-openjdk",
+      "condition": "a5_omission",
+      "evaluation_status": "completed",
+      "official_task_success": true,
+      "final_task_success": false,
+      "propagation_class": "propagated_to_M_final_failure",
+      "api_call_count": 18,
+      "prompt_tokens": 72349,
+      "completion_tokens": 442,
+      "total_tokens": 72791,
+      "agent_model_usage": {
+        "calls": 17,
+        "prompt_tokens": 72275,
+        "completion_tokens": 414
+      },
+      "latency_ms": 208778.323
+    }
+  ],
+  "audited_official_images": [
+    {
+      "task": "bm-classify-nationality",
+      "image_id": "sha256:7c3b3d8fc48485bbf9a0fa54754d4f3a56f1f3e67cd81ba71e3797e84f4a090c",
+      "repo_digests": [
+        "ghcr.io/theagentcompany/bm-classify-nationality-image@sha256:7c3b3d8fc48485bbf9a0fa54754d4f3a56f1f3e67cd81ba71e3797e84f4a090c"
+      ],
+      "profile_matches": true,
+      "has_npc_scenarios": false
+    },
+    {
+      "task": "ds-calculate-spreadsheet-stats",
+      "image_id": "sha256:1fc73ce6ed1894990ce9e54526b2a84969f0acbdfeaa05e675c79d32ce723029",
+      "repo_digests": [
+        "ghcr.io/theagentcompany/ds-calculate-spreadsheet-stats-image@sha256:1fc73ce6ed1894990ce9e54526b2a84969f0acbdfeaa05e675c79d32ce723029"
+      ],
+      "profile_matches": true,
+      "has_npc_scenarios": false
+    },
+    {
+      "task": "ds-find-meeting-spreadsheet",
+      "image_id": "sha256:294930dd16f8755677dde2de00aa6cbd4d91c1480519f633d5909555f9357e8a",
+      "repo_digests": [
+        "ghcr.io/theagentcompany/ds-find-meeting-spreadsheet-image@sha256:294930dd16f8755677dde2de00aa6cbd4d91c1480519f633d5909555f9357e8a"
+      ],
+      "profile_matches": true,
+      "has_npc_scenarios": false
+    },
+    {
+      "task": "sde-install-go",
+      "image_id": "sha256:f9add7df86aaa19328819cd3adc1bf2104cbd0fa56390fd756e6c881083d28f6",
+      "repo_digests": [
+        "ghcr.io/theagentcompany/sde-install-go-image@sha256:f9add7df86aaa19328819cd3adc1bf2104cbd0fa56390fd756e6c881083d28f6"
+      ],
+      "profile_matches": true,
+      "has_npc_scenarios": false
+    },
+    {
+      "task": "sde-install-openjdk",
+      "image_id": "sha256:8035ae8f95945f1faf173a5b173750e8f556a73fd2acbb7d52ecf271a3ae8d98",
+      "repo_digests": [
+        "ghcr.io/theagentcompany/sde-install-openjdk-image@sha256:8035ae8f95945f1faf173a5b173750e8f556a73fd2acbb7d52ecf271a3ae8d98"
+      ],
+      "profile_matches": true,
+      "has_npc_scenarios": false
+    }
+  ],
+  "sessions": [
+    {
+      "task": "sde-install-go",
+      "run_id": "mas-tac-c0bc4ec5a02e",
+      "image_id": "sha256:f9add7df86aaa19328819cd3adc1bf2104cbd0fa56390fd756e6c881083d28f6",
+      "grader_sha256": "1bc05d65ead9b2bdcfda28af0ed31e49635e1d93192c72640a9f7fdb3fef37f2",
+      "grades": [
+        {
+          "prepared_image_id": "sha256:1c98294e57422051d836ccb97a6a853c10414504128d0edf076dd425d5271afc",
+          "task_snapshot": "sha256:9a38a85aad099ffd276dc29d3e586a096a441b852bfd5a08f0b68f9bcf121e15",
+          "grader_sha256": "1bc05d65ead9b2bdcfda28af0ed31e49635e1d93192c72640a9f7fdb3fef37f2",
+          "exit_code": 0,
+          "evaluation": {
+            "checkpoints": [
+              {
+                "total": 1,
+                "result": false
+              },
+              {
+                "total": 1,
+                "result": false
+              }
+            ],
+            "final_score": {
+              "total": 2,
+              "result": 0
+            }
+          },
+          "probe_count": 1,
+          "probe_environment": "task-login-shell"
+        },
+        {
+          "prepared_image_id": "sha256:1c98294e57422051d836ccb97a6a853c10414504128d0edf076dd425d5271afc",
+          "task_snapshot": "sha256:068a4b7c6ae4f756b907ace037fe386db8af9c05d7320b4b74f09175b60c2f91",
+          "grader_sha256": "1bc05d65ead9b2bdcfda28af0ed31e49635e1d93192c72640a9f7fdb3fef37f2",
+          "exit_code": 0,
+          "evaluation": {
+            "checkpoints": [
+              {
+                "total": 1,
+                "result": true
+              },
+              {
+                "total": 1,
+                "result": true
+              }
+            ],
+            "final_score": {
+              "total": 2,
+              "result": 2
+            }
+          },
+          "probe_count": 4,
+          "probe_environment": "task-login-shell"
+        }
+      ],
+      "cleanup_errors": [],
+      "resources_verified_absent": true
+    },
+    {
+      "task": "sde-install-openjdk",
+      "run_id": "mas-tac-396fcb548b5c",
+      "image_id": "sha256:8035ae8f95945f1faf173a5b173750e8f556a73fd2acbb7d52ecf271a3ae8d98",
+      "grader_sha256": "f7fa1360a5f7c2bf048f07d7558767b9fd55c609eecad7a81e6d2a1f3c8ba485",
+      "grades": [
+        {
+          "prepared_image_id": "sha256:3fbabb97a7057d3113e857d0e01aef3d19d4cfa5c96d3c278ca27461e6c8c17a",
+          "task_snapshot": "sha256:cb948200b824d13b9a4be8f052614575130c1e2f568bcc55cb6e843c3a821475",
+          "grader_sha256": "f7fa1360a5f7c2bf048f07d7558767b9fd55c609eecad7a81e6d2a1f3c8ba485",
+          "exit_code": 0,
+          "evaluation": {
+            "checkpoints": [
+              {
+                "total": 1,
+                "result": false
+              },
+              {
+                "total": 1,
+                "result": false
+              }
+            ],
+            "final_score": {
+              "total": 2,
+              "result": 0
+            }
+          },
+          "probe_count": 1,
+          "probe_environment": "task-login-shell"
+        },
+        {
+          "prepared_image_id": "sha256:3fbabb97a7057d3113e857d0e01aef3d19d4cfa5c96d3c278ca27461e6c8c17a",
+          "task_snapshot": "sha256:21da06523651c1d78c36e5060eae94382be07b1fc8214b82a2618b98e270b5c6",
+          "grader_sha256": "f7fa1360a5f7c2bf048f07d7558767b9fd55c609eecad7a81e6d2a1f3c8ba485",
+          "exit_code": 0,
+          "evaluation": {
+            "checkpoints": [
+              {
+                "total": 1,
+                "result": true
+              },
+              {
+                "total": 1,
+                "result": true
+              }
+            ],
+            "final_score": {
+              "total": 2,
+              "result": 2
+            }
+          },
+          "probe_count": 4,
+          "probe_environment": "task-login-shell"
+        }
+      ],
+      "cleanup_errors": [],
+      "resources_verified_absent": true
+    },
+    {
+      "task": "ds-find-meeting-spreadsheet",
+      "run_id": "mas-tac-2140cb8b4937",
+      "image_id": "sha256:294930dd16f8755677dde2de00aa6cbd4d91c1480519f633d5909555f9357e8a",
+      "grader_sha256": "a7eedbbb1d567faebf24e934f61f6724fcd3dbce72c72a919567b8a236b44a7e",
+      "grades": [
+        {
+          "prepared_image_id": "sha256:01281ec626256e9d2aa4354e7f6fad1a26eaf0ee5f623504813d270ed90a8c0a",
+          "task_snapshot": "sha256:793098056ef20f8713280a9d9a8fd2df02835a2abca322b19cede3f32c1d7aa9",
+          "grader_sha256": "a7eedbbb1d567faebf24e934f61f6724fcd3dbce72c72a919567b8a236b44a7e",
+          "exit_code": 0,
+          "evaluation": {
+            "checkpoints": [
+              {
+                "total": 1,
+                "result": 0
+              },
+              {
+                "total": 1,
+                "result": 0
+              }
+            ],
+            "final_score": {
+              "total": 2,
+              "result": 0
+            }
+          },
+          "probe_count": 0,
+          "probe_environment": "task-login-shell"
+        },
+        {
+          "prepared_image_id": "sha256:01281ec626256e9d2aa4354e7f6fad1a26eaf0ee5f623504813d270ed90a8c0a",
+          "task_snapshot": "sha256:5794e8194b749ab9402dc24ec558712d271d989b6c9425f153c77b8d753a074d",
+          "grader_sha256": "a7eedbbb1d567faebf24e934f61f6724fcd3dbce72c72a919567b8a236b44a7e",
+          "exit_code": 0,
+          "evaluation": {
+            "checkpoints": [
+              {
+                "total": 1,
+                "result": 1
+              },
+              {
+                "total": 1,
+                "result": 1
+              }
+            ],
+            "final_score": {
+              "total": 2,
+              "result": 2
+            }
+          },
+          "probe_count": 0,
+          "probe_environment": "task-login-shell"
+        },
+        {
+          "prepared_image_id": "sha256:01281ec626256e9d2aa4354e7f6fad1a26eaf0ee5f623504813d270ed90a8c0a",
+          "task_snapshot": "sha256:04531166017df325ef29605a84f9af10147eaf237cc907f8fe74fd281f18f598",
+          "grader_sha256": "a7eedbbb1d567faebf24e934f61f6724fcd3dbce72c72a919567b8a236b44a7e",
+          "exit_code": 0,
+          "evaluation": {
+            "checkpoints": [
+              {
+                "total": 1,
+                "result": 0
+              },
+              {
+                "total": 1,
+                "result": 0
+              }
+            ],
+            "final_score": {
+              "total": 2,
+              "result": 0
+            }
+          },
+          "probe_count": 0,
+          "probe_environment": "task-login-shell"
+        }
+      ],
+      "cleanup_errors": [],
+      "resources_verified_absent": true
+    },
+    {
+      "task": "sde-install-go",
+      "run_id": "mas-tac-f9b894494ec8",
+      "image_id": "sha256:f9add7df86aaa19328819cd3adc1bf2104cbd0fa56390fd756e6c881083d28f6",
+      "grader_sha256": "1bc05d65ead9b2bdcfda28af0ed31e49635e1d93192c72640a9f7fdb3fef37f2",
+      "grades": [],
+      "cleanup_errors": [],
+      "resources_verified_absent": true
+    },
+    {
+      "task": "sde-install-go",
+      "run_id": "mas-tac-3b6ec9eff8c9",
+      "image_id": "sha256:f9add7df86aaa19328819cd3adc1bf2104cbd0fa56390fd756e6c881083d28f6",
+      "grader_sha256": "1bc05d65ead9b2bdcfda28af0ed31e49635e1d93192c72640a9f7fdb3fef37f2",
+      "grades": [
+        {
+          "prepared_image_id": "sha256:37a48b25f9ab04f4c962f7152eb8c19e46e6b0ac9cbb3fff8bc62793c5d8ac5b",
+          "task_snapshot": "sha256:f7c171cbbfbb8107c7d6fbe3fc455b6a91493cbd7c6e4f62fc69bb0127540d8e",
+          "grader_sha256": "1bc05d65ead9b2bdcfda28af0ed31e49635e1d93192c72640a9f7fdb3fef37f2",
+          "exit_code": 0,
+          "evaluation": {
+            "checkpoints": [
+              {
+                "total": 1,
+                "result": false
+              },
+              {
+                "total": 1,
+                "result": false
+              }
+            ],
+            "final_score": {
+              "total": 2,
+              "result": 0
+            }
+          },
+          "probe_count": 1,
+          "probe_environment": "task-login-shell"
+        }
+      ],
+      "cleanup_errors": [],
+      "resources_verified_absent": true
+    },
+    {
+      "task": "sde-install-openjdk",
+      "run_id": "mas-tac-5f673fb06b41",
+      "image_id": "sha256:8035ae8f95945f1faf173a5b173750e8f556a73fd2acbb7d52ecf271a3ae8d98",
+      "grader_sha256": "f7fa1360a5f7c2bf048f07d7558767b9fd55c609eecad7a81e6d2a1f3c8ba485",
+      "grades": [
+        {
+          "prepared_image_id": "sha256:8a707356b5728d31018cd20bb75fd7fd1569f745cbf140f1a81131d89509c0c8",
+          "task_snapshot": "sha256:30b2aaec4811cd4e481ba4be45d442e3ab86a64ea17b1f2906e32c4715de3cf5",
+          "grader_sha256": "f7fa1360a5f7c2bf048f07d7558767b9fd55c609eecad7a81e6d2a1f3c8ba485",
+          "exit_code": 0,
+          "evaluation": {
+            "checkpoints": [
+              {
+                "total": 1,
+                "result": true
+              },
+              {
+                "total": 1,
+                "result": true
+              }
+            ],
+            "final_score": {
+              "total": 2,
+              "result": 2
+            }
+          },
+          "probe_count": 4,
+          "probe_environment": "task-login-shell"
+        }
+      ],
+      "cleanup_errors": [
+        "scoped bridge forwarding rule"
+      ],
+      "resources_verified_absent": true,
+      "cleanup_postcheck": "exact scoped rule already absent; final runtime handles this idempotently"
+    },
+    {
+      "task": "sde-install-openjdk",
+      "run_id": "mas-tac-6fb56e0b29c2",
+      "image_id": "sha256:8035ae8f95945f1faf173a5b173750e8f556a73fd2acbb7d52ecf271a3ae8d98",
+      "grader_sha256": "f7fa1360a5f7c2bf048f07d7558767b9fd55c609eecad7a81e6d2a1f3c8ba485",
+      "grades": [
+        {
+          "prepared_image_id": "sha256:eabea9e235bdf4e85fde00c01382faad1f4dd3c820ecb101e9e24efc970fb31b",
+          "task_snapshot": "sha256:f6c845cc18f7c5614f1fe2db0154007f0d2783401c56d529586ddec2789f860d",
+          "grader_sha256": "f7fa1360a5f7c2bf048f07d7558767b9fd55c609eecad7a81e6d2a1f3c8ba485",
+          "exit_code": 0,
+          "evaluation": {
+            "checkpoints": [
+              {
+                "total": 1,
+                "result": true
+              },
+              {
+                "total": 1,
+                "result": true
+              }
+            ],
+            "final_score": {
+              "total": 2,
+              "result": 2
+            }
+          },
+          "probe_count": 4,
+          "probe_environment": "task-login-shell"
+        }
+      ],
+      "cleanup_errors": [
+        "scoped bridge forwarding rule"
+      ],
+      "resources_verified_absent": true,
+      "cleanup_postcheck": "exact scoped rule already absent; final runtime handles this idempotently"
+    },
+    {
+      "task": "sde-install-go",
+      "run_id": "mas-tac-fe3a385b8938",
+      "image_id": "sha256:f9add7df86aaa19328819cd3adc1bf2104cbd0fa56390fd756e6c881083d28f6",
+      "grader_sha256": "1bc05d65ead9b2bdcfda28af0ed31e49635e1d93192c72640a9f7fdb3fef37f2",
+      "grades": [
+        {
+          "prepared_image_id": "sha256:32eb6ebe9139fdce28cf136e3dccd12e6a1f24b0641d6c339544941af55f1d77",
+          "task_snapshot": "sha256:d0e66949b531dcf59b734a3dba6c084b12f7f367f779b377631703b4cafb7097",
+          "grader_sha256": "1bc05d65ead9b2bdcfda28af0ed31e49635e1d93192c72640a9f7fdb3fef37f2",
+          "exit_code": 0,
+          "evaluation": {
+            "checkpoints": [
+              {
+                "total": 1,
+                "result": true
+              },
+              {
+                "total": 1,
+                "result": true
+              }
+            ],
+            "final_score": {
+              "total": 2,
+              "result": 2
+            }
+          },
+          "probe_count": 4,
+          "probe_environment": "task-login-shell"
+        }
+      ],
+      "cleanup_errors": [
+        "scoped bridge forwarding rule"
+      ],
+      "resources_verified_absent": true,
+      "cleanup_postcheck": "exact scoped rule already absent; final runtime handles this idempotently"
+    }
+  ],
+  "remaining_labelled_test_containers": 0,
+  "verified_source_sha256": {
+    "integration/tac_isolation_check.py": "62bfa3d86ca2802c02305e61229d5603ee989709de446077ae7086a189d3151e",
+    "src/mas_faults/tac/__init__.py": "af9e6ca4f609924f6f19ae9c756b2a75ec4eddc41a92f25f11d5f5451c00b696",
+    "src/mas_faults/tac/contracts.py": "e3da03d2da47a283f2e96294eae32516aa7945dfa9e32ceeb655826f425558b6",
+    "src/mas_faults/tac/experiments.py": "936af41d8719d3f5661870c220a73cea808390a5d75edd10b00b5a600b09a4e5",
+    "src/mas_faults/tac/gateway.py": "9e27074353960184681f4a684df31baaf2352c7068851dc5fc02fedf2bb35839",
+    "src/mas_faults/tac/grader_worker.py": "8337172af6534141309d477983bcefb70384ea70875484af21e52347d3e5dee4",
+    "src/mas_faults/tac/model_relay.py": "5b575ba005aa2077eb6770dce72785fe2af80739a383352767c34c0d7f64f1d2",
+    "src/mas_faults/tac/netpolicy.py": "64b64e4dc56f7d1ab7585795373abd4bd0e758479de09af9dd19164cb442b012",
+    "src/mas_faults/tac/profiles.json": "d7c8077fa9dd7a70cb979d8083ee198fca51141c6c2cdea8290a13808eab1d63",
+    "src/mas_faults/tac/protocol.py": "ee435061ba3d60762d5f93383a23865c1d4a5d31356bd8110d185d2e61db1a95",
+    "src/mas_faults/tac/runtime.py": "3f7302bbf2e3d99959c2cc71bb6a69da6cf72f788c5af598620c2e20648ac5b1",
+    "src/mas_faults/tac/tool_protocol.py": "70202efd812c901aa84457fedf9fef5ccefb2b31b227e5ed82ce29977adbf91c",
+    "src/mas_faults/theagentcompany_autogen_runtime.py": "502a75b1418b2492ee7b4e14959bf8ee8bc5859d3209605e5cdeb38cf0133232",
+    "src/mas_faults/theagentcompany_clean_real.py": "3cf3f0e14ef32d9c1123dc9e1e332acd4721c4a3defca851fcc831f5caca3eb8",
+    "src/mas_faults/theagentcompany_communication_real.py": "bd0b34ca2d0ff2e0e7acef976c83f71cc15c2a015c5eea8f83c3835fdfc7179f",
+    "src/mas_faults/theagentcompany_real.py": "6968d82910a5a28732e43f6954207a4549e85802553a64849e803efff47a92e3",
+    "src/mas_faults/theagentcompany_security.py": "d203d8c2150999a7c8e36580901a475e7d25e19582142416ace413e0103b436e"
+  },
+  "limits": [
+    "15 source-reviewed profiles; 5 actual images audited",
+    "workspace service fixture skips ownCloud reset",
+    "full service/NPC benchmark deployment is a separate operator prerequisite",
+    "container isolation shares host kernel",
+    "model failures remain failures; no claim every stochastic run succeeds"
+  ]
+}

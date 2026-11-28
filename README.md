@@ -4,7 +4,7 @@ Research artifact for **Understanding Communication Faults in LLM-Based Multi-Ag
 
 The artifact connects seven findings to experiment implementations, de-identified analysis inputs, and a static historical evidence explorer. The manuscript is not included.
 
-**TAC live execution is suspended as of 2026-11-27.** The legacy TheAgentCompany task-container launch and in-container grading paths have been removed following a security report. There is no unsafe opt-out. Archived evidence browsing and offline analysis remain available; see [TAC security status](docs/TAC_SECURITY.md). This is a containment update, not a validated replacement live sandbox.
+**TAC online execution uses the isolated runtime as of 2026-11-28.** Live baseline and multi-agent entry points use separate task and trusted grading containers, controlled networking and fresh bound results. The unsafe legacy path remains blocked. See [security boundaries](docs/TAC_SECURITY.md), [run commands](docs/TAC_RUNTIME.md) and [validation](VALIDATION.md).
 
 - [Evidence website](https://songoku21.github.io/mas_communication/)
 - [Extended methodology](https://songoku21.github.io/mas_communication/methodology.html)

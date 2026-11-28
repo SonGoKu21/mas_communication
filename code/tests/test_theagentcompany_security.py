@@ -20,17 +20,17 @@ def load_communication():
         raise AssertionError(f"TAC security guard must import without optional live dependencies: {exc}") from exc
 
 
-class SuspendedLiveExecutionTests(unittest.TestCase):
+class IsolatedLiveExecutionTests(unittest.TestCase):
     def test_cli_modules_stop_before_models_containers_or_output_creation(self):
-        # Removing the CLI gate must fail even without keys, assets or Docker.
+        # An unreviewed task must fail before models, Docker or output creation.
         for module in ("mas_faults.theagentcompany_clean_real", "mas_faults.theagentcompany_communication_real"):
             with self.subTest(module=module), tempfile.TemporaryDirectory() as tmp:
                 output = Path(tmp) / "not-created"
                 env = {k: v for k, v in os.environ.items() if not k.startswith(("LLM_", "DEEPSEEK_"))}
                 env["PYTHONDONTWRITEBYTECODE"] = "1"
-                result = subprocess.run([sys.executable, "-S", "-m", module, "--output-dir", str(output)], env=env, capture_output=True, text=True, timeout=10)
+                result = subprocess.run([sys.executable, "-S", "-m", module, "--task", "unreviewed-task", "--tasks", "unreviewed-task", "--output-dir", str(output)], env=env, capture_output=True, text=True, timeout=10)
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn("TAC live execution is disabled", result.stderr)
+                self.assertIn("no reviewed isolation profile", result.stderr)
                 self.assertFalse(output.exists())
 
     def test_direct_run_instance_stops_before_client_or_workspace_access(self):

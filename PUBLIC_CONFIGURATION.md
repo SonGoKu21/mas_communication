@@ -12,4 +12,8 @@ Set `MAS_P3_OUTPUT` to the canonical output directory for the recovery-boundary 
 
 ## TheAgentCompany live execution
 
-The legacy TAC live runners, container tools and same-container initialization/grading command builders are suspended. They fail before model access, container creation or output creation. Environment variables and flags cannot opt back into the removed execution path. Do not restore host networking or root task-agent execution to bypass the suspension. See [TAC security status](docs/TAC_SECURITY.md) for requirements before live TAC can be re-enabled. Pure archived-evidence transformations and offline statistics are unaffected.
+The live TAC baseline and communication runners use the isolated runtime. Configure the model endpoint and model name through existing LLM environment settings or CLI flags; keep provider credentials in the controller environment. Task images never receive provider keys. Localhost model endpoints work through a trusted per-run relay.
+
+Build the infrastructure image, pull the reviewed official task images, and provision dedicated service snapshots for service-backed tasks. Use `--service-host` for fixed service relays, a fresh `--output-dir`, and `--tool-protocol json` only for endpoints lacking native tool calling. On hosts requiring same-bridge forwarding support, `--manage-bridge-forwarding` adds/removes a run-scoped rule using passwordless sudo. It does not change the global policy.
+
+The retired arbitrary-container tools and same-container grading builders remain blocked. Installation tasks retain container-local root with bounded capabilities; no task uses host networking. See [runtime commands](docs/TAC_RUNTIME.md) and [security boundaries](docs/TAC_SECURITY.md). Archived data and offline statistics are unchanged.

@@ -1,21 +1,29 @@
-name: TAC security containment
+name: TAC isolated runtime
 on:
   push:
     branches: [main, 'codex/**']
     paths:
       - 'code/src/mas_faults/theagentcompany_*.py'
+      - 'code/src/mas_faults/tac/**'
+      - 'code/tests/test_tac_*.py'
       - 'code/tests/test_theagentcompany_*.py'
+      - 'code/integration/**'
+      - 'code/docker/**'
       - '.github/workflows/tac-security.yml'
   pull_request:
     paths:
       - 'code/src/mas_faults/theagentcompany_*.py'
+      - 'code/src/mas_faults/tac/**'
+      - 'code/tests/test_tac_*.py'
       - 'code/tests/test_theagentcompany_*.py'
+      - 'code/integration/**'
+      - 'code/docker/**'
       - '.github/workflows/tac-security.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  containment:
+  contracts:
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -25,9 +33,44 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Verify containment without SDKs, model credentials or Docker
+      - name: Validate boundaries without SDKs, credentials or Docker
         working-directory: code
         env:
           PYTHONPATH: src:.
           PYTHONDONTWRITEBYTECODE: '1'
-        run: python -S -m unittest discover -s tests -p 'test_theagentcompany_*.py' -v
+        run: |
+          python -S -m unittest discover -s tests -p 'test_tac_*.py' -v
+          python -S -m unittest discover -s tests -p 'test_theagentcompany_*.py' -v
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build trusted network helper and fetch official task images
+        run: |
+          docker build -f code/docker/tac-infrastructure.Dockerfile -t mas-tac-infra:20261128 code
+          docker pull ghcr.io/theagentcompany/sde-install-go-image:1.0.0
+          docker pull ghcr.io/theagentcompany/ds-find-meeting-spreadsheet-image:1.0.0
+      - name: Real installation, independent grading, network and workspace regressions
+        working-directory: code
+        env:
+          PYTHONPATH: src:.
+          PYTHONDONTWRITEBYTECODE: '1'
+          MAS_TAC_DOCKER_TESTS: '1'
+          MAS_TAC_TEST_OUTPUT: /tmp/tac-ci-evidence
+        run: |
+          mkdir -p "$MAS_TAC_TEST_OUTPUT"
+          python -m unittest -v \
+            integration.tac_isolation_check.DockerIsolationTests.test_completed_session_cleanup_is_idempotent \
+            integration.tac_isolation_check.DockerIsolationTests.test_official_go_installation_and_grader_tampering \
+            integration.tac_isolation_check.DockerIsolationTests.test_workspace_grader_service_allowlist_and_artifact_deletion
+      - name: Preserve validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tac-docker-validation
+          path: /tmp/tac-ci-evidence
+          if-no-files-found: ignore

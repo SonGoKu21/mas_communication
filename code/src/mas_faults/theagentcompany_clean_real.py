@@ -1,14 +1,9 @@
-"""Suspended legacy TheAgentCompany live baseline entry point.
-
-Archived task evidence remains supported by mas_faults.theagentcompany_real.
-"""
+"""TheAgentCompany baseline entry point using isolated execution and grading."""
 from __future__ import annotations
 
-from mas_faults.theagentcompany_security import TAC_SECURITY_MESSAGE
-
-
 def main() -> None:
-    raise SystemExit(TAC_SECURITY_MESSAGE)
+    from mas_faults.tac.experiments import main as isolated_main
+    isolated_main(mode="baseline")
 
 
 if __name__ == "__main__":

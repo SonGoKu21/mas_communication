@@ -1,0 +1,119 @@
+{
+  "upstream_commit": "98b68ef82a47690c316f42fddb05baafaab56851",
+  "tasks": {
+    "bm-classify-nationality": {
+      "grader_sha256": "c20d2d2529f4062f7b8a416789066f3d88a7789e7d96b85ac30534436eb1cefc",
+      "dependencies": [
+        "rocketchat",
+        "owncloud"
+      ],
+      "probes": []
+    },
+    "ds-calculate-spreadsheet-stats": {
+      "grader_sha256": "e807d95c13cce83bd76ba212592886884b2216748467307876ab36a9039470ec",
+      "dependencies": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "probes": []
+    },
+    "ds-find-meeting-spreadsheet": {
+      "grader_sha256": "a7eedbbb1d567faebf24e934f61f6724fcd3dbce72c72a919567b8a236b44a7e",
+      "dependencies": [
+        "owncloud"
+      ],
+      "probes": []
+    },
+    "ds-format-excel-sheets": {
+      "grader_sha256": "d2f16e4d2124725fb6b58c4afe3cbe8a7747b4f6ce3d50c36809626994be72e0",
+      "dependencies": [
+        "owncloud"
+      ],
+      "probes": []
+    },
+    "ds-predictive-modeling": {
+      "grader_sha256": "abec7151df7fc098fb90e2ed2de0326209ee76a3dee469ad1737d6bc4600f10b",
+      "dependencies": [
+        "owncloud"
+      ],
+      "probes": []
+    },
+    "finance-budget-variance": {
+      "grader_sha256": "1e211a5a2bf0e5f5785bd1a7b515f1e858790731e0075709d7899a4e5f4439fe",
+      "dependencies": [
+        "owncloud"
+      ],
+      "probes": []
+    },
+    "finance-nonqualified-bill-ask-for-reimburse": {
+      "grader_sha256": "45731adecc9baf63a13ced3c71cc69371b61a77246095116600e44fcee12816c",
+      "dependencies": [
+        "owncloud"
+      ],
+      "probes": []
+    },
+    "pm-send-hello-message": {
+      "grader_sha256": "779835b3a4f7c2f9e347bb430688951eedcfadb5cf3d7bc4f077dfca801c9fb6",
+      "dependencies": [
+        "rocketchat"
+      ],
+      "probes": []
+    },
+    "qa-escalate-emergency": {
+      "grader_sha256": "7ee085dc6f9796f88b068f8a57b3ac6cc66a5b74db14db9700784eac322abed3",
+      "dependencies": [
+        "rocketchat"
+      ],
+      "probes": []
+    },
+    "sde-change-license-easy": {
+      "grader_sha256": "11ac2f9f3d8d76a1bac8688cc25fec1df88e371cca21b73aa2695a30f41b1fc3",
+      "dependencies": [
+        "gitlab"
+      ],
+      "probes": []
+    },
+    "sde-close-an-issue": {
+      "grader_sha256": "014549b21eb521534b681b3dca1af0785630c182524624bc0fc009bade1824e5",
+      "dependencies": [
+        "gitlab"
+      ],
+      "probes": []
+    },
+    "sde-find-answer-in-codebase-2": {
+      "grader_sha256": "b0823a3dde3f6563d3c31599216f5ad5775dcb3b39068f24d070996f97d924fe",
+      "dependencies": [
+        "rocketchat",
+        "gitlab"
+      ],
+      "probes": []
+    },
+    "sde-fix-factual-mistake": {
+      "grader_sha256": "1884366fd8784dd377199b7bd61c72dc5413ec944dff1297f2a13fc3cb38ea66",
+      "dependencies": [
+        "gitlab"
+      ],
+      "probes": []
+    },
+    "sde-install-go": {
+      "grader_sha256": "1bc05d65ead9b2bdcfda28af0ed31e49635e1d93192c72640a9f7fdb3fef37f2",
+      "dependencies": [],
+      "probes": [
+        [
+          "go",
+          "version"
+        ]
+      ]
+    },
+    "sde-install-openjdk": {
+      "grader_sha256": "f7fa1360a5f7c2bf048f07d7558767b9fd55c609eecad7a81e6d2a1f3c8ba485",
+      "dependencies": [],
+      "probes": [
+        [
+          "java",
+          "--version"
+        ]
+      ]
+    }
+  }
+}

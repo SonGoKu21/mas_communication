@@ -41,7 +41,7 @@ The experiment runners preserve their evaluated fault transformations, workflow 
 
 ## Live-execution prerequisites
 
-**TheAgentCompany live execution is currently suspended.** The prerequisites below do not enable the removed legacy TAC runtime. Archived TAC evidence remains usable for offline analysis. See [TAC security status](TAC_SECURITY.md).
+TheAgentCompany live baseline and communication experiments use the isolated TAC runtime. See [runtime setup and commands](TAC_RUNTIME.md) and [security boundaries](TAC_SECURITY.md). Archived TAC evidence remains usable for offline analysis.
 
 Provision the corresponding benchmark tasks and service snapshots, model configuration, model/API access and domain evaluator. Provide task manifests and output locations explicitly. The generic paths are examples. The source-mapping experiment may require Linux networking privileges. SWE/TAC fault trials replay frozen evidence and do not represent a fresh end-to-end repair run for every fault.
 
